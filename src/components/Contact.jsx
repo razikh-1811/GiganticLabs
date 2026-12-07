@@ -85,7 +85,6 @@ export default function Contact() {
   }
   const err = (k) => (touched[k] ? errors[k] : undefined)
   const aria = (k) => ({ 'aria-invalid': !!err(k), 'aria-describedby': err(k) ? `${k}-error` : undefined })
-
   async function onSubmit(e) {
     e.preventDefault()
     const v = validate(values)
@@ -105,9 +104,10 @@ export default function Contact() {
       const res = await fetch(ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify(payload(values)),
       })
-      if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data.success === false) throw new Error(data.message || `Request failed: ${res.status}`)
       setStatus('success')
       setValues(empty)
       setTouched({})
