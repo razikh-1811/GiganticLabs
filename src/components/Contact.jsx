@@ -3,11 +3,29 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, CircleAlert, CircleCheck, Info, LoaderCircle, Mail, MapPin, Phone } from 'lucide-react'
 import { budgetOptions, contactInfo, serviceOptions } from '../data/site'
 import { Reveal, SplitHeading, ease } from './ui'
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || ''
+const ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : import.meta.env.VITE_CONTACT_ENDPOINT || ''
 
+function payload(v) {
+  if (!WEB3FORMS_KEY) return v
+  return {
+    access_key: WEB3FORMS_KEY,
+    subject: `New enquiry from ${v.name}${v.company ? ` (${v.company})` : ''}: ${v.service}`,
+    from_name: 'GiganticLabs website',
+    replyto: v.email,
+    'Full Name': v.name,
+    Email: v.email,
+    Company: v.company || 'Not given',
+    'Service Required': v.service,
+    'Project Budget': v.budget || 'Not given',
+    'Project Description': v.message,
+    botcheck: '',
+  }
+}
 // Set VITE_CONTACT_ENDPOINT in .env to a URL that accepts a JSON POST
 // (your API, Formspree, a serverless function...). Until then the form
 // validates input but clearly tells visitors it is not connected.
-const ENDPOINT = import.meta.env.VITE_CONTACT_ENDPOINT || ''
+
 
 const empty = { name: '', email: '', company: '', service: '', budget: '', message: '' }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
