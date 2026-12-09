@@ -23,14 +23,14 @@ function payload(v) {
     access_key: WEB3FORMS_KEY,
     subject: `New enquiry from ${v.name}${v.company ? ` (${v.company})` : ''}: ${v.service}`,
     from_name: 'GiganticLabs website',
-    replyto: v.email, // hitting Reply in your inbox answers the visitor
+    ...(v.email.trim() ? { replyto: v.email } : {}), // hitting Reply in your inbox answers the visitor
     'Full Name': v.name,
-    Email: v.email,
+    Email: v.email.trim() || 'Not given',
     'Mobile Number': v.phone,
     Company: v.company || 'Not given',
     'Service Required': v.service,
     'Project Budget': v.budget || 'Not given',
-    'Project Description': v.message,
+    'Project Description': v.message.trim() || 'Not given',
     botcheck: '', // Web3Forms spam honeypot
   }
 }
@@ -44,13 +44,10 @@ const digits = (s) => s.replace(/\D/g, '').length
 function validate(v) {
   const e = {}
   if (!v.name.trim()) e.name = 'Please enter your full name.'
-  if (!v.email.trim()) e.email = 'Please enter your email address.'
-  else if (!EMAIL_RE.test(v.email.trim())) e.email = 'Please enter a valid email address.'
+  if (v.email.trim() && !EMAIL_RE.test(v.email.trim())) e.email = 'Please enter a valid email address.'
   if (!v.phone.trim()) e.phone = 'Please enter your mobile number.'
   else if (!PHONE_RE.test(v.phone.trim()) || digits(v.phone) < 10 || digits(v.phone) > 15) e.phone = 'Please enter a valid mobile number (e.g. +91 98765 43210).'
   if (!v.service) e.service = 'Please choose the service you need.'
-  if (!v.message.trim()) e.message = 'Please tell us a little about your project.'
-  else if (v.message.trim().length < 20) e.message = 'Please add a bit more detail (at least 20 characters).'
   return e
 }
 
@@ -158,7 +155,7 @@ export default function Contact() {
     e.preventDefault()
     const v = validate(values)
     setErrors(v)
-    setTouched({ name: true, email: true, phone: true, service: true, message: true })
+    setTouched({ name: true, email: true, phone: true, service: true })
     if (Object.keys(v).length) {
       formRef.current?.querySelector(`[name="${Object.keys(v)[0]}"]`)?.focus()
       return
@@ -236,7 +233,7 @@ export default function Contact() {
                   <Field id="name" label="Full Name" required error={err('name')}>
                     <input id="name" name="name" autoComplete="name" className="field" placeholder="Your name" value={values.name} onChange={set('name')} onBlur={blur('name')} {...aria('name')} />
                   </Field>
-                  <Field id="email" label="Email Address" required error={err('email')}>
+                  <Field id="email" label="Email Address" error={err('email')}>
                     <input id="email" name="email" type="email" autoComplete="email" className="field" placeholder="you@company.com" value={values.email} onChange={set('email')} onBlur={blur('email')} {...aria('email')} />
                   </Field>
                   <Field id="phone" label="Mobile Number" required error={err('phone')}>
@@ -271,7 +268,7 @@ export default function Contact() {
                 </fieldset>
 
                 <div className="mt-4">
-                  <Field id="message" label="Project Description" required error={err('message')}>
+                  <Field id="message" label="Project Description" error={err('message')}>
                     <textarea id="message" name="message" rows={4} className="field resize-y" placeholder="Tell us about your idea, goals and timeline." value={values.message} onChange={set('message')} onBlur={blur('message')} {...aria('message')} />
                   </Field>
                 </div>
