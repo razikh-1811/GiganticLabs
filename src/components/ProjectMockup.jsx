@@ -6,8 +6,8 @@
 const themes = {
   dark: 'bg-ink',
   light: 'bg-[#F3F3F3]',
-  cream: 'bg-brand-50',
-  orange: 'bg-brand',
+  cream: 'bg-[#F6F1EC]',
+  orange: 'bg-[#FFE7D6]',
 }
 
 const B = ({ w = '100%', c = 'bg-line', h = 'h-1.5', className = '' }) => (
@@ -311,9 +311,9 @@ function Studio({ name, dark }) {
           ))}
         </div>
         <div className="mt-4 grid grid-cols-[2fr_1fr_1fr] gap-2">
-          <div className="aspect-[4/3] rounded-lg bg-gradient-to-br from-brand to-brand-2" />
+          <div className="aspect-[4/3] rounded-lg bg-brand" />
           <div className={`aspect-[2/3] rounded-lg ${dark ? 'bg-white/10' : 'bg-ink'}`} />
-          <div className="aspect-[2/3] rounded-lg bg-[radial-gradient(circle_at_30%_30%,#FFD2B0,#FF8A33)]" />
+          <div className={`aspect-[2/3] rounded-lg ${dark ? 'bg-white/25' : 'bg-[#e5e5e5]'}`} />
         </div>
       </div>
     </Browser>
@@ -328,8 +328,8 @@ function Vintage({ name }) {
         <div className="absolute inset-x-0 top-1 flex justify-around">{Array.from({ length: 18 }).map((_, i) => <span key={i} className="h-1.5 w-2.5 rounded-sm bg-white/25" />)}</div>
         <div className="absolute inset-x-0 bottom-1 flex justify-around">{Array.from({ length: 18 }).map((_, i) => <span key={i} className="h-1.5 w-2.5 rounded-sm bg-white/25" />)}</div>
         <div className="flex gap-2 px-3 py-2">
-          {['from-[#FFC79E] to-[#C24F00]', 'from-[#FF8A33] to-[#5a2a00]', 'from-[#FFE3CF] to-[#FF6B00]', 'from-[#d9a27a] to-[#3b1d06]', 'from-[#FFB27A] to-[#8a3a00]'].map((g, i) => (
-            <div key={i} className={`relative aspect-[4/3] flex-1 overflow-hidden rounded-sm bg-gradient-to-br ${g}`}>
+          {['bg-[#C9A07E]', 'bg-[#6B4A33]', 'bg-[#E8D5C4]', 'bg-[#3B2A1F]', 'bg-[#A8774F]'].map((g, i) => (
+            <div key={i} className={`relative aspect-[4/3] flex-1 overflow-hidden rounded-sm ${g}`}>
               <span className="absolute bottom-[18%] left-[20%] h-[45%] w-[30%] rounded-t-full bg-black/25" />
               <span className="absolute right-[18%] top-[18%] h-[22%] w-[22%] rounded-full bg-white/50" />
             </div>
@@ -361,8 +361,6 @@ export default function ProjectMockup({ project }) {
   }
   return (
     <div className={`relative h-full w-full overflow-hidden ${themes[theme] || themes.light}`} aria-hidden="true">
-      {theme === 'orange' && <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(255,255,255,0.25),transparent_55%)]" />}
-      {dark && <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_10%,rgba(255,107,0,0.28),transparent_55%)]" />}
       {map[mockup]}
     </div>
   )

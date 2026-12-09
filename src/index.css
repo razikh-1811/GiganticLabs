@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Hover-only styles: applied on devices with a real mouse; touch screens always see the full content. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
 @theme {
   --color-brand: #ff6b00;
   --color-brand-2: #ff8a33;
@@ -53,7 +56,7 @@
     @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10;
   }
   .section {
-    @apply py-20 sm:py-28 lg:py-32;
+    @apply py-14 sm:py-18 lg:py-20;
   }
   .eyebrow {
     @apply inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-muted;
@@ -63,10 +66,10 @@
     @apply h-1.5 w-1.5 rounded-full bg-brand;
   }
   .h-section {
-    @apply font-display text-[clamp(2.1rem,4.6vw,3.6rem)] font-bold leading-[1.04] tracking-[-0.035em];
+    @apply font-display text-[clamp(1.9rem,3.8vw,3rem)] font-bold leading-[1.05] tracking-[-0.035em];
   }
   .btn-primary {
-    @apply btn bg-brand text-white shadow-[0_10px_30px_-10px_rgba(255,107,0,0.7)] hover:-translate-y-0.5 hover:bg-[#f06400] hover:shadow-[0_16px_36px_-12px_rgba(255,107,0,0.8)];
+    @apply btn bg-brand text-white hover:-translate-y-0.5 hover:bg-[#f06400];
   }
   .btn-ghost {
     @apply btn border border-line bg-white text-ink hover:-translate-y-0.5 hover:border-ink;

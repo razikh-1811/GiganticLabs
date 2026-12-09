@@ -1,54 +1,49 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { reasons } from '../data/site'
-import { Icon, SectionIntro, ease } from './ui'
+import { HoverReveal, Icon, Reveal, SplitHeading, ease } from './ui'
 
 export default function WhyChooseUs() {
   const reduce = useReducedMotion()
   return (
     <section id="why" className="section bg-cream">
-      <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-32">
-            <SectionIntro
-              eyebrow="Why us"
-              title="Why Build With GiganticLabs?"
-              highlight={['GiganticLabs?']}
-              text="A partner that cares as much about how your product is built as how it looks, from the first conversation to long after launch."
-            />
+      <div className="container-x">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Reveal><span className="eyebrow">Why us</span></Reveal>
+            <SplitHeading text="Why Build With GiganticLabs?" highlight={['GiganticLabs?']} className="h-section mt-5" />
           </div>
+          <Reveal delay={0.1} className="lg:col-span-5">
+            <p className="text-lg leading-relaxed text-muted">
+              A partner that cares as much about how your product is built as how it looks, from the first conversation to long after launch.
+            </p>
+          </Reveal>
         </div>
 
         <motion.ul
-          className="grid gap-4 sm:grid-cols-2 lg:col-span-7 lg:gap-5"
+          className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4"
           initial={reduce ? false : 'hidden'}
           whileInView="show"
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ staggerChildren: 0.1 }}
+          transition={{ staggerChildren: 0.08 }}
         >
-          {reasons.map((r, i) => {
-            const hero = i === 0
-            return (
-              <motion.li
-                key={r.title}
-                variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } } }}
-                className={`group relative flex min-h-[260px] flex-col overflow-hidden rounded-[28px] p-7 transition-all duration-500 hover:-translate-y-1 sm:p-8 ${
-                  hero ? 'bg-brand text-white shadow-[0_30px_60px_-30px_rgba(255,107,0,0.8)]' : 'border border-line bg-white hover:shadow-[0_30px_60px_-35px_rgba(23,23,23,0.35)]'
-                } ${i % 2 === 1 ? 'sm:translate-y-8 sm:hover:translate-y-7' : ''}`}
-              >
-                {hero && (
-                  <svg viewBox="0 0 200 200" className="absolute -right-10 -top-10 h-48 w-48 text-white/15" aria-hidden="true">
-                    <circle cx="100" cy="100" r="60" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <circle cx="100" cy="100" r="90" fill="none" stroke="currentColor" strokeWidth="2" />
-                  </svg>
-                )}
-                <span className={`grid h-12 w-12 place-items-center rounded-2xl ${hero ? 'bg-white/20 text-white' : 'bg-brand-50 text-brand'}`}>
-                  <Icon name={r.icon} className="h-6 w-6" strokeWidth={1.8} />
-                </span>
-                <h3 className="mt-auto pt-10 text-[22px] font-semibold tracking-[-0.02em]">{r.title}</h3>
-                <p className={`mt-3 leading-relaxed ${hero ? 'text-white/85' : 'text-muted'}`}>{r.text}</p>
-              </motion.li>
-            )
-          })}
+          {reasons.map((r) => (
+            <motion.li
+              key={r.title}
+              tabIndex={0}
+              variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }}
+              className="group flex flex-col rounded-[24px] border border-line bg-white p-6 outline-none transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-ink/15 hover:shadow-[0_24px_48px_-32px_rgba(23,23,23,0.35)] focus-visible:ring-2 focus-visible:ring-brand can-hover:h-[208px]"
+            >
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
+                <Icon name={r.icon} className="h-5 w-5" strokeWidth={1.8} />
+              </span>
+              <div className="mt-auto pt-8">
+                <h3 className="text-lg font-semibold tracking-[-0.02em]">{r.title}</h3>
+                <HoverReveal>
+                  <p className="pt-2 text-[15px] leading-relaxed text-muted">{r.text}</p>
+                </HoverReveal>
+              </div>
+            </motion.li>
+          ))}
         </motion.ul>
       </div>
     </section>

@@ -66,14 +66,14 @@ export default function Testimonials() {
             role="region"
             aria-roledescription="carousel"
             aria-label="Client testimonials"
-            className="-mx-5 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
+            className="-mx-5 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
           >
             {testimonials.map((t, i) => (
               <figure
                 key={i}
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${testimonials.length}`}
-                className={`relative flex min-w-0 shrink-0 basis-[88%] snap-start flex-col rounded-[28px] border bg-white p-7 transition-all duration-500 sm:basis-[62%] sm:p-10 lg:basis-[48%] ${
+                className={`relative flex min-w-0 shrink-0 basis-[88%] snap-start flex-col rounded-[28px] border bg-white p-7 transition-all duration-500 sm:basis-[62%] sm:p-8 lg:basis-[40%] ${
                   i === active ? 'border-brand/30 shadow-[0_30px_60px_-35px_rgba(255,107,0,0.6)]' : 'border-line opacity-80'
                 }`}
               >
@@ -83,10 +83,10 @@ export default function Testimonials() {
                     <span className="rounded-full border border-brand/30 bg-brand-50 px-2.5 py-0.5 text-[12px] font-medium text-brand">Placeholder</span>
                   )}
                 </div>
-                <blockquote className="mt-8 font-display text-[clamp(1.15rem,2vw,1.5rem)] font-medium leading-snug tracking-[-0.015em]">
+                <blockquote className="mt-6 font-display text-[clamp(1.15rem,2vw,1.5rem)] font-medium leading-snug tracking-[-0.015em]">
                   {t.quote}
                 </blockquote>
-                <figcaption className="mt-auto flex items-center gap-4 pt-10">
+                <figcaption className="mt-auto flex items-center gap-4 pt-8">
                   <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-50 font-display font-bold text-brand" aria-hidden="true">
                     {t.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}
                   </span>

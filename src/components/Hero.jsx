@@ -36,13 +36,11 @@ function IsoCube({ className }) {
   return (
     <svg viewBox="0 0 120 130" className={className} aria-hidden="true">
       <defs>
-        <linearGradient id="cTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFB27A" /><stop offset="1" stopColor="#FF8A33" /></linearGradient>
-        <linearGradient id="cLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FF7A14" /><stop offset="1" stopColor="#FF6B00" /></linearGradient>
-        <linearGradient id="cRight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E85F00" /><stop offset="1" stopColor="#C24F00" /></linearGradient>
+        
       </defs>
-      <path d="M60 6 112 34 60 62 8 34Z" fill="url(#cTop)" />
-      <path d="M8 34 60 62v62L8 96Z" fill="url(#cLeft)" />
-      <path d="M112 34 60 62v62l52-28Z" fill="url(#cRight)" />
+      <path d="M60 6 112 34 60 62 8 34Z" fill="#FF8A33" />
+      <path d="M8 34 60 62v62L8 96Z" fill="#FF6B00" />
+      <path d="M112 34 60 62v62l52-28Z" fill="#D95A00" />
       <path d="M60 6 112 34 60 62 8 34Z" fill="none" stroke="#fff" strokeOpacity=".5" />
     </svg>
   )
@@ -54,11 +52,10 @@ function HeroVisual() {
   const parallax = useTransform(scrollY, [0, 600], [0, reduce ? 0 : -60])
 
   return (
-    <motion.div style={{ y: parallax }} className="relative mx-auto aspect-[1/1.02] w-full max-w-[600px]" aria-hidden="true">
+    <motion.div style={{ y: parallax }} className="relative mx-auto aspect-[1/0.9] w-full max-w-[560px]" aria-hidden="true">
       {/* glow + grid */}
-      <div className="absolute inset-[6%] rounded-[44px] bg-gradient-to-br from-brand-50 via-cream to-white" />
+      <div className="absolute inset-[6%] rounded-[44px] border border-line bg-[#FAFAFA]" />
       <div className="dot-grid absolute inset-[6%] rounded-[44px] [mask-image:radial-gradient(circle_at_60%_45%,#000_30%,transparent_75%)]" />
-      <div className="absolute right-[12%] top-[16%] h-48 w-48 rounded-full bg-brand/25 blur-3xl" />
 
       {/* connected nodes */}
       <svg viewBox="0 0 600 612" className="absolute inset-0 h-full w-full">
@@ -155,8 +152,8 @@ function HeroVisual() {
       <Float className="absolute bottom-[3%] right-[4%] w-[30%]" delay={0.9} range={14} duration={7.5}>
         <div className="rounded-[26px] border-[5px] border-ink bg-white p-2.5 shadow-[0_30px_60px_-25px_rgba(23,23,23,0.5)]">
           <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-ink/80" />
-          <div className="aspect-[1/1] rounded-2xl bg-gradient-to-br from-brand to-brand-2 p-2">
-            <Sparkles className="h-4 w-4 text-white" />
+          <div className="aspect-[1/1] rounded-2xl bg-ink p-2">
+            <Sparkles className="h-4 w-4 text-brand" />
             <div className="mt-6 h-1.5 w-2/3 rounded-full bg-white/80" />
             <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-white/50" />
           </div>
@@ -171,10 +168,10 @@ function HeroVisual() {
 
       {/* geometry */}
       <Float className="absolute bottom-[8%] left-[6%] w-[22%]" delay={1.05} range={16} duration={8}>
-        <IsoCube className="h-auto w-full drop-shadow-[0_24px_24px_rgba(255,107,0,0.25)]" />
+        <IsoCube className="h-auto w-full drop-shadow-[0_20px_20px_rgba(23,23,23,0.12)]" />
       </Float>
       <Float className="absolute left-[44%] top-[2%] w-[11%]" delay={1.2} range={10} duration={6}>
-        <div className="aspect-square rounded-full bg-[radial-gradient(circle_at_32%_30%,#FFD2B0,#FF8A33_45%,#E05A00)] shadow-[0_18px_30px_-12px_rgba(255,107,0,0.6)]" />
+        <div className="aspect-square rounded-full bg-brand" />
       </Float>
     </motion.div>
   )
@@ -183,9 +180,8 @@ function HeroVisual() {
 export default function Hero() {
   const reduce = useReducedMotion()
   return (
-    <section id="home" className="relative overflow-hidden pt-[120px] sm:pt-[140px]">
-      <div className="pointer-events-none absolute -left-40 top-20 h-[420px] w-[420px] rounded-full bg-brand-50 blur-3xl" aria-hidden="true" />
-      <div className="container-x relative grid items-center gap-12 pb-16 lg:grid-cols-12 lg:gap-8 lg:pb-24">
+    <section id="home" className="relative overflow-hidden pt-[100px] sm:pt-[108px]">
+      <div className="container-x relative grid items-center gap-10 pb-10 lg:grid-cols-12 lg:gap-8 lg:pb-12">
         <div className="lg:col-span-6">
           <motion.span
             className="eyebrow"
@@ -196,7 +192,7 @@ export default function Hero() {
             Software &amp; digital product studio
           </motion.span>
 
-          <h1 className="mt-6 font-display text-[clamp(2.75rem,6.3vw,5.4rem)] font-extrabold leading-[0.98] tracking-[-0.045em]" aria-label="Big Ideas. Powerful Technology. Limitless Possibilities.">
+          <h1 className="mt-5 font-display text-[clamp(2.5rem,5vw,4.4rem)] font-extrabold leading-[0.98] tracking-[-0.045em]" aria-label="Big Ideas. Powerful Technology. Limitless Possibilities.">
             {lines.map((line, li) => (
               <span key={li} className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
                 <motion.span
@@ -217,7 +213,7 @@ export default function Hero() {
           </h1>
 
           <motion.p
-            className="mt-7 max-w-[34rem] text-[17px] leading-relaxed text-muted sm:text-lg"
+            className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-muted sm:text-lg"
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.75, ease }}
@@ -226,7 +222,7 @@ export default function Hero() {
           </motion.p>
 
           <motion.div
-            className="mt-9 flex flex-col gap-3 sm:flex-row"
+            className="mt-8 flex flex-col gap-3 sm:flex-row"
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.9, ease }}
@@ -246,7 +242,7 @@ export default function Hero() {
       </div>
 
       {/* capability marquee */}
-      <div className="relative overflow-hidden border-y border-line bg-cream py-5" aria-label="Capabilities">
+      <div className="relative overflow-hidden border-y border-line bg-cream py-4" aria-label="Capabilities">
         <div className="flex w-max animate-marquee gap-10 motion-reduce:animate-none">
           {[...capabilities, ...capabilities].map((c, i) => (
             <span key={i} className="flex items-center gap-10 whitespace-nowrap font-display text-lg font-semibold tracking-tight text-ink/80 sm:text-xl" aria-hidden={i >= capabilities.length}>

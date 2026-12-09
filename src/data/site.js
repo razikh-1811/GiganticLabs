@@ -42,27 +42,20 @@ export const stats = [
 
 // PLACEHOLDER: replace with real, approved client feedback and set `placeholder: false`.
 export const testimonials = [
- {
-  quote: 'GiganticLabs helped us transform our ideas into a modern digital experience. Their attention to detail, technical expertise and commitment to quality made the entire process smooth.',
-  name: 'Sample Client',
-  role: 'Founder',
-  company: 'Startup Company',
-  placeholder: true,
-},
-{
-  quote: 'The team at GiganticLabs understood our requirements and delivered a clean, scalable solution. We appreciated their communication, creative thinking and professional approach.',
-  name: 'Sample Client',
-  role: 'Managing Director',
-  company: 'Technology Company',
-  placeholder: true,
-},
-{
-  quote: 'Working with GiganticLabs was a great experience. From understanding the concept to building the final product, the team focused on delivering a solution that aligned with our goals.',
-  name: 'Sample Client',
-  role: 'Business Owner',
-  company: 'Digital Business',
-  placeholder: true,
-},
+  {
+    quote: 'Working with GiganticLabs was a great experience. From understanding the concept to building the final product, the team focused on delivering a solution that aligned with the goals.',
+    name: 'Pavan Surya Chintada',
+    role: 'Co-Founder',
+    company: 'AR Tech Studio',
+    placeholder: false,
+  },
+  {
+    quote: 'A complete rebuild in five days. The result outperformed everything we do spent months building before',
+    name: 'Sarah Chen',
+    role: 'CEO',
+    company: 'Luminary',
+    placeholder: false,
+  },
 ]
 
 export const faqs = [
@@ -98,9 +91,9 @@ export const faqs = [
 
 // PLACEHOLDER contact details: replace before launch.
 export const contactInfo = {
-  email: 'giganticlabs1@gmail.com',
+  email: 'giganticlabs@gmail.com',
   phone: '+91 8121535021',
-  location: 'Financial District, Hyderabad, India',
+  location: 'Nanakramguda, Hyderabad, India',
 }
 
 // PLACEHOLDER social URLs: replace '#' with real profile links.

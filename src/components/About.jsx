@@ -23,8 +23,8 @@ function BuildVisual() {
   const reduce = useReducedMotion()
   return (
     <div className="relative" aria-hidden="true">
-      <div className="absolute -inset-6 rounded-[40px] bg-cream" />
-      <div className="relative grid gap-4 p-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:p-6">
+      <div className="absolute -inset-5 rounded-[36px] border border-line bg-[#FAFAFA]" />
+      <div className="relative grid gap-4 p-2 sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:p-5">
         {/* code */}
         <div className="rounded-3xl bg-ink p-5 shadow-[0_30px_60px_-30px_rgba(23,23,23,0.7)]">
           <div className="mb-4 flex items-center justify-between">
@@ -73,10 +73,10 @@ function BuildVisual() {
             <span className="h-2.5 w-14 rounded-full bg-ink" />
             <span className="h-6 w-6 rounded-full bg-brand-50" />
           </div>
-          <div className="mt-4 rounded-2xl bg-gradient-to-br from-brand to-brand-2 p-4">
+          <div className="mt-4 rounded-2xl bg-ink p-4">
             <div className="h-2 w-1/2 rounded-full bg-white/80" />
             <div className="mt-2 h-2 w-1/3 rounded-full bg-white/50" />
-            <div className="mt-6 inline-flex h-6 items-center rounded-full bg-white px-3"><span className="h-1.5 w-10 rounded-full bg-brand" /></div>
+            <div className="mt-6 inline-flex h-6 items-center rounded-full bg-white px-3"><span className="h-1.5 w-10 rounded-full bg-ink" /></div>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {[0, 1].map((i) => (
@@ -96,7 +96,7 @@ function BuildVisual() {
 export default function About() {
   return (
     <section id="about" className="section">
-      <div className="container-x grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
+      <div className="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
           <Reveal><span className="eyebrow">About GiganticLabs</span></Reveal>
           <SplitHeading text="Engineering Ideas Into Reality." highlight={['Reality']} className="h-section mt-5" />
@@ -105,7 +105,7 @@ export default function About() {
               At GiganticLabs, we believe great technology starts with ambitious ideas. We combine creativity, engineering, and strategic thinking to build digital solutions that make a difference.
             </p>
           </Reveal>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-8 grid gap-3 sm:grid-cols-3">
             {pillars.map((p, i) => (
               <Reveal as="li" key={p.title} delay={0.2 + i * 0.08} className="rounded-2xl border border-line p-4">
                 <p.icon className="h-5 w-5 text-brand" aria-hidden="true" />

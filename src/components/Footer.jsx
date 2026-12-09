@@ -14,7 +14,7 @@ const serviceLinks = ['Software Development', 'Web Development', 'Mobile Applica
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-cream pt-20">
+    <footer className="relative overflow-hidden border-t border-line bg-cream pt-14">
       <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
@@ -65,7 +65,7 @@ export default function Footer() {
           </nav>
         </div>
 
-        <div className="mt-16 flex flex-col-reverse items-start justify-between gap-4 border-t border-brand/15 py-7 text-sm text-muted sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col-reverse items-start justify-between gap-4 border-t border-brand/15 py-7 text-sm text-muted sm:flex-row sm:items-center">
           <p>© 2026 GiganticLabs. All Rights Reserved.</p>
           <a href="#home" className="group inline-flex items-center gap-2 font-medium text-ink hover:text-brand">
             Back to top
@@ -75,7 +75,7 @@ export default function Footer() {
       </div>
 
       <div className="pointer-events-none select-none overflow-hidden" aria-hidden="true">
-        <div className="translate-y-[18%] whitespace-nowrap text-center font-display text-[clamp(4rem,17vw,16rem)] font-extrabold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,107,0,0.35)]">
+        <div className="translate-y-[18%] whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,11rem)] font-extrabold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,107,0,0.35)]">
           GiganticLabs
         </div>
       </div>

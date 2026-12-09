@@ -101,3 +101,17 @@ export function SocialIcon({ name, className = 'h-4 w-4' }) {
     </svg>
   )
 }
+
+/**
+ * Content that stays hidden on mouse devices until its `group` is hovered or focused,
+ * expanding smoothly. Touch screens (no hover) always show it.
+ */
+export function HoverReveal({ children, className = '' }) {
+  return (
+    <div
+      className={`grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] can-hover:grid-rows-[0fr] can-hover:opacity-0 can-hover:group-hover:grid-rows-[1fr] can-hover:group-hover:opacity-100 can-hover:group-focus-visible:grid-rows-[1fr] can-hover:group-focus-visible:opacity-100 ${className}`}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}

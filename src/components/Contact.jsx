@@ -1,8 +1,19 @@
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, CircleAlert, CircleCheck, Info, LoaderCircle, Mail, MapPin, Phone } from 'lucide-react'
+import { ArrowRight, CircleAlert, CircleCheck, Info, LoaderCircle, Mail, MapPin, Phone, X } from 'lucide-react'
 import { budgetOptions, contactInfo, serviceOptions } from '../data/site'
-import { Reveal, SplitHeading, ease } from './ui'
+import { ease } from './ui'
+
+/*
+ * Contact panel. Hidden by default; slides in from the right when any link to
+ * "#contact" is clicked (navbar, "Let's Talk", "Start a Project", service cards,
+ * FAQ, footer...). A link with data-service="..." pre-selects that service.
+ */
+
+// Email delivery. Set ONE of these in .env (see .env.example):
+//   VITE_WEB3FORMS_KEY    - free Web3Forms access key: submissions are emailed to you.
+//   VITE_CONTACT_ENDPOINT - any URL of your own that accepts a JSON POST.
+// With neither set, the form validates input but tells visitors it was not sent.
 const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || ''
 const ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : import.meta.env.VITE_CONTACT_ENDPOINT || ''
 
@@ -12,20 +23,16 @@ function payload(v) {
     access_key: WEB3FORMS_KEY,
     subject: `New enquiry from ${v.name}${v.company ? ` (${v.company})` : ''}: ${v.service}`,
     from_name: 'GiganticLabs website',
-    replyto: v.email,
+    replyto: v.email, // hitting Reply in your inbox answers the visitor
     'Full Name': v.name,
     Email: v.email,
     Company: v.company || 'Not given',
     'Service Required': v.service,
     'Project Budget': v.budget || 'Not given',
     'Project Description': v.message,
-    botcheck: '',
+    botcheck: '', // Web3Forms spam honeypot
   }
 }
-// Set VITE_CONTACT_ENDPOINT in .env to a URL that accepts a JSON POST
-// (your API, Formspree, a serverless function...). Until then the form
-// validates input but clearly tells visitors it is not connected.
-
 
 const empty = { name: '', email: '', company: '', service: '', budget: '', message: '' }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -44,7 +51,7 @@ function validate(v) {
 function Field({ id, label, required, error, children }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 flex items-center gap-1 text-sm font-medium">
+      <label htmlFor={id} className="mb-1.5 flex items-center gap-1 text-sm font-medium">
         {label}
         {required ? <span className="text-brand" aria-hidden="true">*</span> : <span className="font-normal text-muted">(optional)</span>}
       </label>
@@ -66,12 +73,64 @@ function Field({ id, label, required, error, children }) {
   )
 }
 
+const selectArrow =
+  "appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23737373%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:18px] bg-[right_14px_center] bg-no-repeat pr-10"
+
 export default function Contact() {
+  const [open, setOpen] = useState(false)
   const [values, setValues] = useState(empty)
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
   const [status, setStatus] = useState('idle') // idle | loading | success | error | unconfigured
   const formRef = useRef(null)
+  const panelRef = useRef(null)
+  const returnFocus = useRef(null)
+
+  const openPanel = useCallback((service) => {
+    returnFocus.current = document.activeElement
+    if (service && serviceOptions.includes(service)) setValues((v) => (v.service ? v : { ...v, service }))
+    setOpen(true)
+  }, [])
+  const close = useCallback(() => setOpen(false), [])
+
+  // Every link to #contact opens the panel instead of jumping to a section.
+  useEffect(() => {
+    const onClick = (e) => {
+      const a = e.target.closest?.('a[href="#contact"]')
+      if (!a) return
+      e.preventDefault()
+      openPanel(a.dataset.service)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [openPanel])
+
+  // While open: lock page scroll, close on Escape, keep Tab inside the panel.
+  useEffect(() => {
+    if (!open) return
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    const t = setTimeout(() => formRef.current?.querySelector('input,select,textarea')?.focus({ preventScroll: true }), 350)
+    const onKey = (e) => {
+      if (e.key === 'Escape') close()
+      if (e.key === 'Tab' && panelRef.current) {
+        const f = [...panelRef.current.querySelectorAll('a[href],button:not([disabled]),input,select,textarea')].filter((el) => !el.closest('.sr-only') || el.type === 'radio')
+        if (!f.length) return
+        const first = f[0]
+        const last = f[f.length - 1]
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      clearTimeout(t)
+      html.style.overflow = prev
+      document.removeEventListener('keydown', onKey)
+      returnFocus.current?.focus?.({ preventScroll: true })
+    }
+  }, [open, close])
 
   const set = (k) => (e) => {
     const next = { ...values, [k]: e.target.value }
@@ -85,6 +144,7 @@ export default function Contact() {
   }
   const err = (k) => (touched[k] ? errors[k] : undefined)
   const aria = (k) => ({ 'aria-invalid': !!err(k), 'aria-describedby': err(k) ? `${k}-error` : undefined })
+
   async function onSubmit(e) {
     e.preventDefault()
     const v = validate(values)
@@ -116,53 +176,54 @@ export default function Contact() {
     }
   }
 
-  const focusForm = () => formRef.current?.querySelector('input')?.focus({ preventScroll: true })
-
   return (
-    <section id="contact" className="section">
-      <div className="container-x">
-        <div className="relative overflow-hidden rounded-[40px] bg-brand px-6 py-14 text-white sm:px-12 sm:py-16 lg:px-16 lg:py-20">
-          <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-            <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-brand-2 blur-3xl" />
-            <div className="absolute -bottom-40 right-10 h-[28rem] w-[28rem] rounded-full bg-[#e65c00] blur-3xl" />
-            <svg viewBox="0 0 400 400" className="absolute -right-24 -top-24 h-[30rem] w-[30rem] text-white/10">
-              {[80, 130, 180].map((r) => <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="currentColor" strokeWidth="1.5" />)}
-            </svg>
-          </div>
-
-          <div className="relative grid gap-12 lg:grid-cols-12 lg:gap-14">
-            <div className="flex flex-col lg:col-span-5">
-              <Reveal><span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-[13px] font-medium">Contact</span></Reveal>
-              <SplitHeading text="Have a Big Idea? Let's Build Something Great." highlight={[]} className="mt-5 font-display text-[clamp(2.1rem,3.7vw,3.3rem)] font-bold leading-[1.02] tracking-[-0.035em]" />
-              <Reveal delay={0.15}>
-                <p className="mt-6 max-w-md text-lg leading-relaxed text-white/85">
-                  Have a project in mind? Let&apos;s discuss your vision and turn it into a powerful digital experience.
-                </p>
-              </Reveal>
-              <Reveal delay={0.2}>
-                <a href="#contact-form" onClick={focusForm} className="btn group mt-8 bg-white text-ink hover:-translate-y-0.5 hover:bg-ink hover:text-white">
-                  Let&apos;s Start a Conversation <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </a>
-              </Reveal>
-              <Reveal delay={0.25} className="mt-auto pt-12">
-                <ul className="space-y-3 text-[15px] text-white/90">
-                  <li className="flex items-center gap-3"><Mail className="h-4 w-4 shrink-0" aria-hidden="true" /> {contactInfo.email}</li>
-                  <li className="flex items-center gap-3"><Phone className="h-4 w-4 shrink-0" aria-hidden="true" /> {contactInfo.phone}</li>
-                  <li className="flex items-center gap-3"><MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /> {contactInfo.location}</li>
-                </ul>
-              </Reveal>
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[90]" id="contact">
+          <motion.div
+            className="absolute inset-0 bg-ink/40 backdrop-blur-[2px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35 }}
+            onClick={close}
+            aria-hidden="true"
+          />
+          <motion.aside
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="contact-title"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[580px] flex-col bg-white shadow-[-30px_0_60px_-30px_rgba(23,23,23,0.35)] sm:inset-y-3 sm:right-3 sm:rounded-[28px]"
+            initial={{ x: '105%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '105%' }}
+            transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+          >
+            <div className="flex items-start justify-between gap-6 border-b border-line px-6 py-5 sm:px-8">
+              <div>
+                <p className="text-[13px] font-medium text-brand">Contact</p>
+                <h2 id="contact-title" className="mt-1 font-display text-[clamp(1.5rem,3vw,1.9rem)] font-bold leading-tight tracking-[-0.03em]">
+                  Have a Big Idea? Let&apos;s Build Something Great.
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close contact form"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line transition hover:border-ink hover:bg-ink hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
             </div>
 
-            <Reveal delay={0.1} className="lg:col-span-7">
-              <form
-                id="contact-form"
-                ref={formRef}
-                onSubmit={onSubmit}
-                noValidate
-                className="rounded-[28px] bg-white p-6 text-ink shadow-[0_40px_80px_-40px_rgba(0,0,0,0.45)] sm:p-9"
-                aria-describedby="form-status"
-              >
-                <div className="grid gap-5 sm:grid-cols-2">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8">
+              <p className="text-[15px] leading-relaxed text-muted">
+                Have a project in mind? Let&apos;s discuss your vision and turn it into a powerful digital experience.
+              </p>
+
+              <form id="contact-form" ref={formRef} onSubmit={onSubmit} noValidate className="mt-6" aria-describedby="form-status">
+                <div className="grid gap-4 sm:grid-cols-2">
                   <Field id="name" label="Full Name" required error={err('name')}>
                     <input id="name" name="name" autoComplete="name" className="field" placeholder="Your name" value={values.name} onChange={set('name')} onBlur={blur('name')} {...aria('name')} />
                   </Field>
@@ -173,15 +234,15 @@ export default function Contact() {
                     <input id="company" name="company" autoComplete="organization" className="field" placeholder="Company" value={values.company} onChange={set('company')} />
                   </Field>
                   <Field id="service" label="Service Required" required error={err('service')}>
-                    <select id="service" name="service" className={`field appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23737373%22 stroke-width=%222%22><path d=%22m6 9 6 6 6-6%22/></svg>')] bg-[length:18px] bg-[right_14px_center] bg-no-repeat pr-10 ${values.service ? '' : 'text-[#a3a3a3]'}`} value={values.service} onChange={set('service')} onBlur={blur('service')} {...aria('service')}>
+                    <select id="service" name="service" className={`field ${selectArrow} ${values.service ? '' : 'text-[#a3a3a3]'}`} value={values.service} onChange={set('service')} onBlur={blur('service')} {...aria('service')}>
                       <option value="" disabled>Select a service</option>
                       {serviceOptions.map((s) => <option key={s} value={s} className="text-ink">{s}</option>)}
                     </select>
                   </Field>
                 </div>
 
-                <fieldset className="mt-5">
-                  <legend className="mb-2 text-sm font-medium">Project Budget <span className="font-normal text-muted">(optional)</span></legend>
+                <fieldset className="mt-4">
+                  <legend className="mb-1.5 text-sm font-medium">Project Budget <span className="font-normal text-muted">(optional)</span></legend>
                   <div className="flex flex-wrap gap-2">
                     {budgetOptions.map((b) => {
                       const on = values.budget === b
@@ -195,21 +256,10 @@ export default function Contact() {
                   </div>
                 </fieldset>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <Field id="message" label="Project Description" required error={err('message')}>
-                    <textarea id="message" name="message" rows={5} className="field resize-y" placeholder="Tell us about your idea, goals and timeline." value={values.message} onChange={set('message')} onBlur={blur('message')} {...aria('message')} />
+                    <textarea id="message" name="message" rows={4} className="field resize-y" placeholder="Tell us about your idea, goals and timeline." value={values.message} onChange={set('message')} onBlur={blur('message')} {...aria('message')} />
                   </Field>
-                </div>
-
-                <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-[13px] text-muted"><span className="text-brand">*</span> Required fields</p>
-                  <button type="submit" disabled={status === 'loading'} className="btn-primary group min-w-[200px] disabled:cursor-wait disabled:opacity-80">
-                    {status === 'loading' ? (
-                      <><LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…</>
-                    ) : (
-                      <>Send Message <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></>
-                    )}
-                  </button>
                 </div>
 
                 <div id="form-status" aria-live="polite">
@@ -221,7 +271,7 @@ export default function Contact() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.35, ease }}
-                        className={`mt-6 flex gap-3 rounded-2xl p-4 text-sm leading-relaxed ${
+                        className={`mt-5 flex gap-3 rounded-2xl p-4 text-sm leading-relaxed ${
                           status === 'success' ? 'bg-[#ecfdf3] text-[#166534]' : status === 'error' ? 'bg-[#fef2f2] text-[#991b1b]' : 'bg-cream text-ink'
                         }`}
                       >
@@ -232,11 +282,25 @@ export default function Contact() {
                     )}
                   </AnimatePresence>
                 </div>
+
+                <button type="submit" disabled={status === 'loading'} className="btn-primary group mt-6 w-full disabled:cursor-wait disabled:opacity-80">
+                  {status === 'loading' ? (
+                    <><LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" /> Sending…</>
+                  ) : (
+                    <>Send Message <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" /></>
+                  )}
+                </button>
               </form>
-            </Reveal>
-          </div>
+            </div>
+
+            <ul className="grid gap-2 border-t border-line px-6 py-4 text-[13px] text-muted sm:grid-cols-3 sm:px-8">
+              <li className="flex min-w-0 items-center gap-2"><Mail className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /><span className="truncate">{contactInfo.email}</span></li>
+              <li className="flex min-w-0 items-center gap-2"><Phone className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /><span className="truncate">{contactInfo.phone}</span></li>
+              <li className="flex min-w-0 items-center gap-2"><MapPin className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /><span className="truncate">{contactInfo.location}</span></li>
+            </ul>
+          </motion.aside>
         </div>
-      </div>
-    </section>
+      )}
+    </AnimatePresence>
   )
 }

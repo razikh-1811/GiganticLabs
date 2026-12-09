@@ -1,14 +1,14 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { services } from '../data/site'
-import { Icon, SectionIntro, ease } from './ui'
+import { HoverReveal, Icon, SectionIntro, ease } from './ui'
 
 export default function Services() {
   const reduce = useReducedMotion()
   return (
     <section id="services" className="section bg-cream">
       <div className="container-x">
-        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <SectionIntro
             eyebrow="Services"
             title="What We Do."
@@ -21,33 +21,36 @@ export default function Services() {
         </div>
 
         <motion.ul
-          className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5"
+          className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4"
           initial={reduce ? false : 'hidden'}
           whileInView="show"
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ staggerChildren: 0.08 }}
+          transition={{ staggerChildren: 0.06 }}
         >
           {services.map((s, i) => (
-            <motion.li
-              key={s.title}
-              variants={{ hidden: { opacity: 0, y: 30 }, show: { opacity: 1, y: 0, transition: { duration: 0.7, ease } } }}
-              className="group relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-[28px] border border-line bg-white p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-brand/30 hover:shadow-[0_30px_60px_-30px_rgba(255,107,0,0.45)] sm:p-8"
-            >
-              <span className="absolute inset-x-0 bottom-0 h-0 bg-gradient-to-t from-brand-50 to-transparent transition-all duration-500 group-hover:h-full" aria-hidden="true" />
-              <div className="relative flex items-start justify-between">
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
-                  <Icon name={s.icon} className="h-6 w-6" strokeWidth={1.8} />
-                </span>
-                <span className="font-display text-sm font-semibold text-muted">{String(i + 1).padStart(2, '0')}</span>
-              </div>
-              <h3 className="relative mt-auto pt-12 text-[22px] font-semibold leading-tight tracking-[-0.02em]">{s.title}</h3>
-              <p className="relative mt-3 leading-relaxed text-muted">{s.text}</p>
+            <motion.li key={s.title} variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease } } }}>
+              {/* Whole card opens the contact panel with this service pre-selected */}
               <a
                 href="#contact"
-                className="relative mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-brand transition-all duration-500 focus:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
-                aria-label={`Discuss ${s.title}`}
+                data-service={s.title}
+                aria-label={`${s.title}: ${s.text} Enquire about this service.`}
+                className="group flex h-full flex-col rounded-[24px] border border-line bg-white p-6 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-1 hover:border-ink/15 hover:shadow-[0_24px_48px_-32px_rgba(23,23,23,0.35)] can-hover:h-[200px]"
               >
-                Discuss this <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <div className="flex items-start justify-between">
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand transition-colors duration-500 group-hover:bg-brand group-hover:text-white">
+                    <Icon name={s.icon} className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                  </span>
+                  <span className="relative grid h-9 w-9 place-items-center font-display text-sm font-semibold text-muted">
+                    <span className="transition-opacity duration-300 group-hover:opacity-0">{String(i + 1).padStart(2, '0')}</span>
+                    <ArrowUpRight className="absolute h-5 w-5 text-brand opacity-0 transition-all duration-300 group-hover:opacity-100" aria-hidden="true" />
+                  </span>
+                </div>
+                <div className="mt-auto pt-6">
+                  <h3 className="text-xl font-semibold leading-tight tracking-[-0.02em]">{s.title}</h3>
+                  <HoverReveal>
+                    <p className="pt-2 text-[15px] leading-relaxed text-muted">{s.text}</p>
+                  </HoverReveal>
+                </div>
               </a>
             </motion.li>
           ))}

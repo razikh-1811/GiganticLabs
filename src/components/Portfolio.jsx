@@ -45,7 +45,7 @@ export default function Portfolio() {
           </Reveal>
         </div>
 
-        <Reveal delay={0.1} className="mt-12">
+        <Reveal delay={0.1} className="mt-8">
           <div role="group" aria-label="Filter projects by category" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             <LayoutGroup id="filters">
               {projectFilters.map((f) => {
@@ -72,7 +72,7 @@ export default function Portfolio() {
           </div>
         </Reveal>
 
-        <motion.ul layout={!reduce} className="mt-10 grid grid-cols-1 gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-12">
+        <motion.ul layout={!reduce} className="mt-8 grid grid-cols-1 gap-x-5 gap-y-8 md:grid-cols-2 lg:grid-cols-12">
           <AnimatePresence mode="popLayout" initial={false}>
             {list.map((p, i) => (
               <motion.li
@@ -84,13 +84,13 @@ export default function Portfolio() {
                 transition={{ duration: 0.6, ease, delay: reduce ? 0 : Math.min(i, 6) * 0.04 }}
                 className={`${spanClass[layout[i].span]} ${layout[i].span === 12 ? 'md:col-span-2' : ''}`}
               >
-                <ProjectCard project={p} index={projects.indexOf(p)} tall={layout[i].tall} />
+                <ProjectCard project={p} tall={layout[i].tall} />
               </motion.li>
             ))}
           </AnimatePresence>
         </motion.ul>
 
-        <p className="mt-12 text-center text-[13px] text-muted">
+        <p className="mt-8 text-center text-[13px] text-muted">
           Project visuals are original concept illustrations, not screenshots of the delivered products.
         </p>
       </div>

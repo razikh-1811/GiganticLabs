@@ -2,12 +2,19 @@ import { ArrowUpRight } from 'lucide-react'
 import ProjectMockup from './ProjectMockup'
 import { categoryLabels } from '../data/projects'
 
-export default function ProjectCard({ project, index, tall }) {
+export default function ProjectCard({ project, tall }) {
+  const href = project.url?.trim()
+  // With a URL the whole card is a link to the live site; without one it is a plain card.
+  const Wrap = href ? 'a' : 'div'
+  const linkProps = href
+    ? { href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${project.name}: visit the live website (opens in a new tab)` }
+    : {}
   return (
-    <article className="group flex h-full flex-col">
+    <article className="h-full">
+    <Wrap {...linkProps} className={`group flex h-full flex-col rounded-[30px] ${href ? 'cursor-pointer' : ''}`}>
       <div
         className={`relative overflow-hidden rounded-[28px] border border-line ${
-          tall ? 'h-[300px] sm:h-[380px] lg:h-[460px]' : 'h-[300px] sm:h-[340px] lg:h-[360px]'
+          tall ? 'h-[260px] sm:h-[320px] lg:h-[380px]' : 'h-[260px] sm:h-[300px] lg:h-[300px]'
         }`}
       >
         <div className="h-full w-full transition-transform duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]">
@@ -17,25 +24,23 @@ export default function ProjectCard({ project, index, tall }) {
             <ProjectMockup project={project} />
           )}
         </div>
-        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[12px] font-semibold text-brand backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-[12px] font-semibold text-brand shadow-sm transition-all duration-500 can-hover:-translate-y-1 can-hover:opacity-0 can-hover:group-hover:translate-y-0 can-hover:group-hover:opacity-100">
           {categoryLabels[project.category]}
         </span>
-        <span
-          className="absolute right-4 top-4 grid h-11 w-11 scale-75 place-items-center rounded-full bg-white text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
-          aria-hidden="true"
-        >
-          <ArrowUpRight className="h-5 w-5" />
-        </span>
+        {href && (
+          <span
+            className="absolute right-4 top-4 flex h-11 items-center gap-1.5 rounded-full bg-white pl-4 pr-3 text-[13px] font-semibold text-ink shadow-lg transition-all duration-500 can-hover:translate-y-1 can-hover:opacity-0 can-hover:group-hover:translate-y-0 can-hover:group-hover:opacity-100 can-hover:group-focus-visible:translate-y-0 can-hover:group-focus-visible:opacity-100"
+            aria-hidden="true"
+          >
+            Visit site <ArrowUpRight className="h-4 w-4 text-brand transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
+        )}
       </div>
-      <div className="flex items-start justify-between gap-4 px-1 pt-5">
-        <div>
-          <h3 className="text-xl font-semibold tracking-[-0.02em] transition-colors group-hover:text-brand sm:text-2xl">{project.name}</h3>
-        </div>
-        <div className="flex shrink-0 items-center gap-3 pt-1 text-sm">
-          <span className="font-display font-semibold text-muted">{String(index + 1).padStart(2, '0')}</span>
-          <span className="rounded-full border border-line px-3 py-1 font-medium">{project.year}</span>
-        </div>
+      <div className="flex items-baseline justify-between gap-4 px-1 pt-4">
+        <h3 className={`text-lg font-semibold tracking-[-0.02em] transition-colors sm:text-xl ${href ? 'group-hover:text-brand' : ''}`}>{project.name}</h3>
+        <span className="shrink-0 text-sm font-medium text-muted">{project.year}</span>
       </div>
+    </Wrap>
     </article>
   )
 }

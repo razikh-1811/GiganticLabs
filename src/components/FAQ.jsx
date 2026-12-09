@@ -14,7 +14,7 @@ export default function FAQ() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <SectionIntro eyebrow="FAQ" title="Frequently Asked Questions." highlight={['Questions.']} />
-            <Reveal delay={0.2} className="mt-10 rounded-[28px] border border-line bg-cream p-7">
+            <Reveal delay={0.2} className="mt-8 rounded-[24px] border border-line bg-cream p-6">
               <h3 className="text-lg font-semibold tracking-tight">Still have questions?</h3>
               <p className="mt-2 text-muted">Tell us about your idea and we&apos;ll get back to you.</p>
               <a href="#contact" className="group mt-5 inline-flex items-center gap-2 font-semibold text-brand">
@@ -37,7 +37,7 @@ export default function FAQ() {
                     aria-expanded={isOpen}
                     aria-controls={`${id}-panel`}
                     onClick={() => setOpen(isOpen ? -1 : i)}
-                    className="group flex w-full items-center justify-between gap-6 py-6 text-left"
+                    className="group flex w-full items-center justify-between gap-6 py-5 text-left"
                   >
                     <span className={`font-display text-lg font-semibold tracking-[-0.015em] transition-colors sm:text-xl ${isOpen ? 'text-brand' : 'group-hover:text-brand'}`}>
                       {f.q}
