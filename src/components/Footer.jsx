@@ -5,7 +5,6 @@ import { SocialIcon } from './ui'
 
 const nav = [
   { href: '#home', label: 'Home' },
-  { href: '#about', label: 'About' },
   { href: '#services', label: 'Services' },
   { href: '#work', label: 'Our Work' },
   { href: '#contact', label: 'Contact' },
