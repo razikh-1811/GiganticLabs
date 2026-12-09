@@ -26,6 +26,7 @@ function payload(v) {
     replyto: v.email, // hitting Reply in your inbox answers the visitor
     'Full Name': v.name,
     Email: v.email,
+    'Mobile Number': v.phone,
     Company: v.company || 'Not given',
     'Service Required': v.service,
     'Project Budget': v.budget || 'Not given',
@@ -34,14 +35,19 @@ function payload(v) {
   }
 }
 
-const empty = { name: '', email: '', company: '', service: '', budget: '', message: '' }
+const empty = { name: '', email: '', phone: '', company: '', service: '', budget: '', message: '' }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+// Mobile: optional +country code, then 10-15 digits; spaces, dashes and brackets allowed.
+const PHONE_RE = /^\+?[\d\s\-()]{10,20}$/
+const digits = (s) => s.replace(/\D/g, '').length
 
 function validate(v) {
   const e = {}
   if (!v.name.trim()) e.name = 'Please enter your full name.'
   if (!v.email.trim()) e.email = 'Please enter your email address.'
   else if (!EMAIL_RE.test(v.email.trim())) e.email = 'Please enter a valid email address.'
+  if (!v.phone.trim()) e.phone = 'Please enter your mobile number.'
+  else if (!PHONE_RE.test(v.phone.trim()) || digits(v.phone) < 10 || digits(v.phone) > 15) e.phone = 'Please enter a valid mobile number (e.g. +91 98765 43210).'
   if (!v.service) e.service = 'Please choose the service you need.'
   if (!v.message.trim()) e.message = 'Please tell us a little about your project.'
   else if (v.message.trim().length < 20) e.message = 'Please add a bit more detail (at least 20 characters).'
@@ -138,7 +144,10 @@ export default function Contact() {
     if (touched[k]) setErrors(validate(next))
     if (status !== 'idle' && status !== 'loading') setStatus('idle')
   }
+  // Check a field when leaving it only if something was typed; empty fields are flagged on submit.
+  // (Showing an error on blur shifts the layout, which can make a click on "Send" miss the button.)
   const blur = (k) => () => {
+    if (!touched[k] && !String(values[k]).trim()) return
     setTouched((t) => ({ ...t, [k]: true }))
     setErrors(validate(values))
   }
@@ -149,7 +158,7 @@ export default function Contact() {
     e.preventDefault()
     const v = validate(values)
     setErrors(v)
-    setTouched({ name: true, email: true, service: true, message: true })
+    setTouched({ name: true, email: true, phone: true, service: true, message: true })
     if (Object.keys(v).length) {
       formRef.current?.querySelector(`[name="${Object.keys(v)[0]}"]`)?.focus()
       return
@@ -230,15 +239,20 @@ export default function Contact() {
                   <Field id="email" label="Email Address" required error={err('email')}>
                     <input id="email" name="email" type="email" autoComplete="email" className="field" placeholder="you@company.com" value={values.email} onChange={set('email')} onBlur={blur('email')} {...aria('email')} />
                   </Field>
+                  <Field id="phone" label="Mobile Number" required error={err('phone')}>
+                    <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" className="field" placeholder="+91 98765 43210" value={values.phone} onChange={set('phone')} onBlur={blur('phone')} {...aria('phone')} />
+                  </Field>
                   <Field id="company" label="Company Name">
                     <input id="company" name="company" autoComplete="organization" className="field" placeholder="Company" value={values.company} onChange={set('company')} />
                   </Field>
+                  <div className="sm:col-span-2">
                   <Field id="service" label="Service Required" required error={err('service')}>
                     <select id="service" name="service" className={`field ${selectArrow} ${values.service ? '' : 'text-[#a3a3a3]'}`} value={values.service} onChange={set('service')} onBlur={blur('service')} {...aria('service')}>
                       <option value="" disabled>Select a service</option>
                       {serviceOptions.map((s) => <option key={s} value={s} className="text-ink">{s}</option>)}
                     </select>
                   </Field>
+                  </div>
                 </div>
 
                 <fieldset className="mt-4">
