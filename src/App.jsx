@@ -26,7 +26,7 @@ export default function App() {
       <Navbar />
       <main id="main">
         <Hero key={revealed ? 'hero' : 'hero-intro'} />
-        <About />
+      
         <Services />
         <Process />
         <Portfolio />
