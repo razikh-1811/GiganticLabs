@@ -1,39 +1,54 @@
-import { useMemo, useState } from 'react'
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { LayoutGroup, motion, useReducedMotion } from 'framer-motion'
 import { projectFilters, projects } from '../data/projects'
 import ProjectCard from './ProjectCard'
 import { Reveal, SplitHeading, ease } from './ui'
 
-// Asymmetric rows on a 12-column grid: 7/5, 5/7, then 4/4/4, repeating.
-const rowPatterns = [[7, 5], [5, 7], [4, 4, 4]]
-const spanClass = { 4: 'lg:col-span-4', 5: 'lg:col-span-5', 6: 'lg:col-span-6', 7: 'lg:col-span-7', 12: 'lg:col-span-12' }
-
-function layoutFor(count) {
-  const out = []
-  let r = 0
-  while (out.length < count) {
-    const left = count - out.length
-    let row = rowPatterns[r % rowPatterns.length]
-    if (left < row.length) row = left === 1 ? [12] : r % 2 ? [5, 7] : [7, 5]
-    row.forEach((span) => out.push({ span, tall: row.length <= 2 }))
-    r++
-  }
-  return out
-}
+// Projects slide sideways in an endless row (like the capabilities strip under the hero).
+// Hovering or focusing a card pauses the row so it can be clicked.
+const SPEED = 45 // pixels per second
+const MIN_FOR_MARQUEE = 3 // fewer projects than this: shown as a still row instead
+const cardWidth = 'w-[280px] sm:w-[360px] lg:w-[420px]'
 
 export default function Portfolio() {
   const [filter, setFilter] = useState('all')
   const reduce = useReducedMotion()
   const list = useMemo(() => (filter === 'all' ? projects : projects.filter((p) => p.category === filter)), [filter])
-  const layout = layoutFor(list.length)
   const counts = useMemo(() => {
     const c = { all: projects.length }
     projects.forEach((p) => (c[p.category] = (c[p.category] || 0) + 1))
     return c
   }, [])
 
+  const moving = !reduce && list.length >= MIN_FOR_MARQUEE
+  const viewport = useRef(null)
+  const firstItem = useRef(null)
+  const [reps, setReps] = useState(1) // copies of the list in one half of the track, so it always fills the screen
+  const [duration, setDuration] = useState(60)
+
+  useLayoutEffect(() => {
+    if (!moving) return
+    const measure = () => {
+      const vw = viewport.current?.offsetWidth || 0
+      const itemW = firstItem.current?.offsetWidth || 0
+      if (!vw || !itemW) return
+      const listW = itemW * list.length
+      const r = Math.max(1, Math.ceil(vw / listW))
+      setReps(r)
+      setDuration((listW * r) / SPEED)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    if (viewport.current) ro.observe(viewport.current)
+    return () => ro.disconnect()
+  }, [moving, list.length])
+
+  // One half = the list repeated `reps` times; the track holds two halves and slides by -50%.
+  const half = moving ? Array.from({ length: reps }, () => list).flat() : list
+  const items = moving ? [...half, ...half] : half
+
   return (
-    <section id="work" className="section">
+    <section id="work" className="section overflow-hidden">
       <div className="container-x">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
@@ -71,29 +86,46 @@ export default function Portfolio() {
             </LayoutGroup>
           </div>
         </Reveal>
-
-        <motion.ul layout={!reduce} className="mt-8 grid grid-cols-1 gap-x-5 gap-y-8 md:grid-cols-2 lg:grid-cols-12">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {list.map((p, i) => (
-              <motion.li
-                key={p.id}
-                layout={!reduce}
-                initial={reduce ? false : { opacity: 0, y: 30, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.6, ease, delay: reduce ? 0 : Math.min(i, 6) * 0.04 }}
-                className={`${spanClass[layout[i].span]} ${layout[i].span === 12 ? 'md:col-span-2' : ''}`}
-              >
-                <ProjectCard project={p} tall={layout[i].tall} />
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </motion.ul>
-
-        <p className="mt-8 text-center text-[13px] text-muted">
-          Project visuals are original concept illustrations, not screenshots of the delivered products.
-        </p>
       </div>
+
+      {/* Full-width sliding row */}
+      <div
+        ref={viewport}
+        className={`mt-8 ${moving ? '[mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)]' : 'overflow-x-auto [scrollbar-width:none]'}`}
+        aria-label="Projects"
+        role="region"
+      >
+        <motion.ul
+          key={filter}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease }}
+          className={`flex w-max ${
+            moving
+              ? 'animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]'
+              : 'mx-auto px-5 sm:px-8 lg:px-10'
+          }`}
+          style={moving ? { animationDuration: `${duration}s` } : undefined}
+        >
+          {items.map((p, i) => {
+            const copy = moving && i >= list.length // repeats exist only to make the loop seamless
+            return (
+              <li
+                key={`${p.id}-${i}`}
+                ref={i === 0 ? firstItem : undefined}
+                className={`${cardWidth} shrink-0 pr-5`}
+                aria-hidden={copy || undefined}
+              >
+                <ProjectCard project={p} tall={false} copy={copy} />
+              </li>
+            )
+          })}
+        </motion.ul>
+      </div>
+
+      <p className="container-x mt-8 text-center text-[13px] text-muted">
+        Project visuals are original concept illustrations, not screenshots of the delivered products.
+      </p>
     </section>
   )
 }

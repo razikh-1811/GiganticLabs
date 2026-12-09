@@ -2,12 +2,12 @@ import { ArrowUpRight } from 'lucide-react'
 import ProjectMockup from './ProjectMockup'
 import { categoryLabels } from '../data/projects'
 
-export default function ProjectCard({ project, tall }) {
+export default function ProjectCard({ project, tall, copy = false }) {
   const href = project.url?.trim()
   // With a URL the whole card is a link to the live site; without one it is a plain card.
   const Wrap = href ? 'a' : 'div'
   const linkProps = href
-    ? { href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${project.name}: visit the live website (opens in a new tab)` }
+    ? { href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${project.name}: visit the live website (opens in a new tab)`, tabIndex: copy ? -1 : undefined }
     : {}
   return (
     <article className="h-full">
