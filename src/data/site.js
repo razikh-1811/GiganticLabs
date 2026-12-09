@@ -91,16 +91,16 @@ export const faqs = [
 
 // PLACEHOLDER contact details: replace before launch.
 export const contactInfo = {
-  email: 'giganticlabs@gmail.com',
+  email: 'giganticlabs1@gmail.com',
   phone: '+91 8121535021',
-  location: 'Nanakramguda, Hyderabad, India',
+  location: 'Financial District, Hyderabad, India',
 }
 
 // PLACEHOLDER social URLs: replace '#' with real profile links.
 export const socials = [
-  { label: 'LinkedIn', href: '#', icon: 'linkedin' },
-  { label: 'Instagram', href: '#', icon: 'instagram' },
-  { label: 'GitHub', href: '#', icon: 'github' },
+  //{ label: 'LinkedIn', href: '#', icon: 'linkedin' },
+  //{ label: 'Instagram', href: '#', icon: 'instagram' },
+  //{ label: 'GitHub', href: '#', icon: 'github' },
 ]
 
 export const serviceOptions = [
