@@ -5,6 +5,9 @@ import Logo from './Logo'
 import { navLinks } from '../data/site'
 import { ease } from './ui'
 
+// Links shown in the navbar (About and Contact are left out; "Let's Talk" opens the contact panel).
+const menuLinks = navLinks.filter((l) => !['about', 'contact'].includes(l.id))
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -20,7 +23,7 @@ export default function Navbar() {
 
   // Highlight the link of the section currently in view.
   useEffect(() => {
-    const sections = navLinks.map((l) => document.getElementById(l.id)).filter(Boolean)
+    const sections = menuLinks.map((l) => document.getElementById(l.id)).filter(Boolean)
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
@@ -52,7 +55,7 @@ export default function Navbar() {
 
         <div className="hidden items-center gap-1 md:flex">
           <ul className="flex items-center gap-1 rounded-full border border-line bg-white/70 p-1 backdrop-blur">
-            {navLinks.map((l) => (
+            {menuLinks.map((l) => (
               <li key={l.id}>
                 <a
                   href={`#${l.id}`}
@@ -98,7 +101,7 @@ export default function Navbar() {
           >
             <div className="container-x flex h-full flex-col justify-between pb-10 pt-6">
               <ul className="flex flex-col">
-                {navLinks.map((l, i) => (
+                {menuLinks.map((l, i) => (
                   <motion.li
                     key={l.id}
                     initial={{ opacity: 0, x: -16 }}
